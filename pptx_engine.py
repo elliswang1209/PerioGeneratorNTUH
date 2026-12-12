@@ -123,6 +123,36 @@ def _set_cell_border_custom(cell, left_hex="FFFFFF", right_hex="FFFFFF", top_hex
         )
         tcPr.append(parse_xml(border_xml))
 
+def _set_cell_diagonal_border(cell, direction="tl_to_br", hex_color="FFFFFF", width_pt=1.2):
+    """
+    為儲存格（包含垂直/水平合併後的儲存格）加上原生對角線。
+    direction:
+      - "tl_to_br": 左上到右下 (\)
+      - "bl_to_tr": 左下到右上 (/)
+      - "both":     雙斜線交叉 (X)
+    """
+    tcPr = cell._tc.get_or_add_tcPr()
+    w_val = str(int(width_pt * 12700))
+
+    tags = []
+    if direction in ("tl_to_br", "both"):
+        tags.append("lnTlToBr")
+    if direction in ("bl_to_tr", "both"):
+        tags.append("lnBlToTr")
+
+    for tag in tags:
+        existing = tcPr.find(f'{{http://schemas.openxmlformats.org/drawingml/2006/main}}{tag}')
+        if existing is not None:
+            tcPr.remove(existing)
+
+        diag_xml = (
+            f'<a:{tag} {nsdecls("a")} w="{w_val}" cmpd="s" algn="ctr">'
+            f'  <a:solidFill><a:srgbClr val="{hex_color}"/></a:solidFill>'
+            f'  <a:prstDash val="solid"/>'
+            f'</a:{tag}>'
+        )
+        tcPr.append(parse_xml(diag_xml))
+        
 def _remove_default_table_style(table):
     try:
         tblPr = table._tbl.tblPr
