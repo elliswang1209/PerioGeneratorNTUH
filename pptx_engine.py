@@ -528,6 +528,7 @@ def _draw_sextant_slide(slide, title_text: str, teeth: List[int], df, missing_te
     # 標記高亮牙齒欄位的外框線
     RED_HEX = "FF0000"
     for c_i, t in enumerate(teeth):
+        
         cell_col = data_start_col + c_i
         if is_comparison and (t in teeth_with_high_pd_in_reeval) and (t not in dynamic_missing):
             # 該牙齒欄位的左線 (col) 與右線 (col + 1) 全高高亮紅線
@@ -544,6 +545,7 @@ def _draw_sextant_slide(slide, title_text: str, teeth: List[int], df, missing_te
             H_width[total_rows][cell_col] = 2.5
 
     # 統一將矩陣邊框套用到所有 Cell，徹底避免衝突與覆蓋
+  # 統一將矩陣邊框套用到所有 Cell，徹底避免衝突與覆蓋
     for r in range(total_rows):
         for c in range(total_cols):
             _set_cell_border_custom(
@@ -556,4 +558,16 @@ def _draw_sextant_slide(slide, title_text: str, teeth: List[int], df, missing_te
                 right_w=V_width[r][c + 1],
                 top_w=H_width[r][c],
                 bottom_w=H_width[r + 1][c]
+            )
+
+    # ✅ 必須放在 _set_cell_border_custom 之後，確保 XML 順序符合 OOXML 規範
+    for c_i, t in enumerate(teeth):
+        if t in dynamic_missing:
+            cell_col_idx = data_start_col + c_i
+            merged_missing_cell = table.cell(1, cell_col_idx)
+            _set_cell_diagonal_border(
+                merged_missing_cell,
+                direction="tl_to_br",
+                hex_color="FFFFFF",
+                width_pt=1.5
             )
