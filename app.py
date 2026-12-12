@@ -100,7 +100,7 @@ st.markdown("2. 選擇對的工作簿（Initial, Re-evaluation, or Initial & Re-
 # 🚀 橫跨整頁顯示 Labels.png
 image_path_labels = "Labels.png"
 if os.path.exists(image_path_labels):
-    st.image(image_path_labels, use_container_width=True)
+    st.image(image_path_labels, width="stretch")
 else:
     st.warning(f"⚠️ 找不到說明圖片：{image_path_labels}")
 
@@ -113,7 +113,7 @@ col1, col2 = st.columns([3, 4])  # 左邊佔 3/7，右邊佔 4/7
 with col1:
     image_path_download = "Download.png"
     if os.path.exists(image_path_download):
-        st.image(image_path_download, use_container_width=True)
+        st.image(image_path_download, width="stretch")
     else:
         st.warning(f"⚠️ 找不到說明圖片：{image_path_download}")
 
